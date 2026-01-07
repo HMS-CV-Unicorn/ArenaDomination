@@ -1,0 +1,21 @@
+# -----------------
+# Main configuration for ArenaDomination
+# -----------------
+config-version: 1.0
+
+# How long it takes to capture a point
+capture-time: 10s
+
+# How often score is awarded for captured points
+score-interval: 5s
+
+# How much score is awarded per captured point
+score-per-point: 1
+
+# Speed multiplier for each additional player capturing the point
+# formula: base_speed * (1 + (player_count - 1) * multiplier)
+# 0.5 means 50% faster for each extra player.
+capture-speed-multiplier: 0.5 
+
+# Color of the banner when neutral
+neutral-banner-color: WHITE

@@ -1,0 +1,8 @@
+name: ArenaDomination
+main: org.battleplugins.arena.domination.ArenaDomination
+version: ${version}
+description: A domination game mode for BattleArena.
+author: BattlePlugins
+website: https://battleplugins.org
+api-version: 1.21
+depend: [BattleArena]

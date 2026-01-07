@@ -1,0 +1,131 @@
+name: Domination
+aliases: [dom]
+type: Match
+team-options:
+  named-teams: true
+  team-size: 4-8
+  team-amount: 2
+  team-selection: random
+  shared-spawn-points: true
+tracking:
+  stats-tracked:
+    domination-score:
+      key: domination_score
+      type: add
+modules:
+  - arena-restoration
+  - classes
+  - scoreboards
+  - team-colors
+lives:
+  enabled: false
+victory-conditions:
+  highest-stat:
+    stat-name: domination-score
+    team-stats: true
+    win-after: 200
+  time-limit:
+    time-limit: 10m
+events:
+  on-join:
+    - store{types=all}
+    - change-gamemode{gamemode=adventure}
+    - flight{enabled=false}
+    - teleport{location=waitroom}
+  on-spectate:
+    - store{types=all}
+    - change-gamemode{gamemode=spectator}
+    - flight{enabled=true}
+    - teleport{location=waitroom}
+  on-leave:
+    - clear-effects
+    - restore{types=all}
+    - remove-scoreboard
+  on-death:
+    - respawn
+    - clear-inventory
+  on-respawn:
+    - delay{time=5s}
+    - teleport{location=team_spawn;random=false}
+    - equip-class{class=soldier}
+  on-capture-point:
+    # Custom event triggered when a point is captured
+    - broadcast{message=<newline><yellow>The %team% team has captured %point_name%!</yellow><newline>}
+    - play-sound{sound=block.beacon.activate;pitch=1;volume=2}
+options:
+  - block-break{enabled=false}
+  - block-place{enabled=false}
+  - block-interact{enabled=false}
+  - damage-entities{option=never}
+  - keep-inventory{enabled=true}
+  - keep-experience{enabled=true}
+  - team-selection{enabled=true}
+initial-phase: waiting
+phases:
+  waiting:
+    allow-join: true
+    next-phase: countdown
+    options:
+      - damage-players{option=never}
+      - class-equipping{enabled=true}
+    events:
+      on-start:
+        - apply-scoreboard{scoreboard=waiting}
+      on-join:
+        - apply-scoreboard{scoreboard=waiting}
+  countdown:
+    allow-join: true
+    allow-spectate: true
+    revert-phase: true
+    next-phase: ingame
+    countdown-time: 10
+    options:
+      - damage-players{option=never}
+      - class-equipping{enabled=true}
+    events:
+      on-start:
+        - apply-scoreboard{scoreboard=countdown}
+      on-join:
+        - apply-scoreboard{scoreboard=countdown}
+      on-complete:
+        - join-random-team
+        - teleport{location=team_spawn}
+        - play-sound{sound=block.note_block.pling;pitch=2;volume=1}
+  ingame:
+    allow-join: false
+    allow-spectate: true
+    next-phase: victory
+    options:
+      - damage-players{option=other_team}
+      - team-selection{enabled=false}
+    events:
+      on-start:
+        - equip-class{class=soldier}
+        - place-capture-points
+        - apply-scoreboard{scoreboard=ingame-list} 
+        # Uses default 'ingame-list' scoreboard. For Domination-specific stats,
+        # create 'domination-board' in scoreboards.yml with proper format.
+      on-complete:
+        - remove-capture-points
+  victory:
+    allow-join: false
+    allow-spectate: false
+    next-phase: waiting
+    duration: 10
+    options:
+      - team-selection{enabled=false}
+    events:
+      on-complete:
+        - clear-effects
+        - leave
+        - restore-arena
+        - remove-scoreboard
+      on-victory:
+        - send-message{message=<green>Congrats, you won!</green>}
+        - play-sound{sound=entity.player.levelup;pitch=1;volume=1}
+      on-lose:
+        - send-message{message=<red>Sorry, you lost!</red>}
+        - play-sound{sound=block.anvil.place;pitch=0;volume=1}
+      on-draw:
+        - send-message{message=<yellow>It's a draw!</yellow>}
+        - play-sound{sound=block.beacon.deactivate;pitch=0;volume=1}
